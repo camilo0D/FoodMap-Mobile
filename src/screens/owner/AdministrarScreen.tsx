@@ -3,12 +3,11 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { getProductosNegocio, ProductoNegocio, ResumenInventario } from "../../services/negocio";
+import { Caja, getCaja, getProductosNegocio, ProductoNegocio, ResumenInventario } from "../../services/negocio";
 import { precioCOP } from "../../utils/format";
 import { radius, spacing, themed, useColors } from "../../theme";
 
 const PROXIMAMENTE = [
-    { icono: "cash-outline", titulo: "Ventas y caja", texto: "Registra lo que vendes y cierra tu caja." },
     { icono: "people-outline", titulo: "Clientes", texto: "Tus clientes frecuentes y sus compras." },
     { icono: "wallet-outline", titulo: "Gastos", texto: "Controla lo que sale de tu negocio." },
     { icono: "document-text-outline", titulo: "Reportes en PDF", texto: "El resumen de cada mes, listo para descargar." },
@@ -20,12 +19,14 @@ export default function AdministrarScreen() {
     const navigation = useNavigation<any>();
     const [resumen, setResumen] = useState<ResumenInventario | null>(null);
     const [alertas, setAlertas] = useState<ProductoNegocio[]>([]);
+    const [caja, setCaja] = useState<Caja | null>(null);
 
     useFocusEffect(
         useCallback(() => {
             getProductosNegocio()
                 .then((d) => { setResumen(d.resumen); setAlertas(d.productos.filter((p) => p.agotado || p.bajo).slice(0, 4)); })
                 .catch(() => { });
+            getCaja().then(setCaja).catch(() => { });
         }, [])
     );
 
@@ -62,6 +63,16 @@ export default function AdministrarScreen() {
                 )}
 
                 <Text style={styles.seccion}>Tu negocio</Text>
+                <Pressable style={styles.modulo} onPress={() => navigation.navigate("Ventas")}>
+                    <View style={styles.moduloIcono}><Ionicons name="cash-outline" size={22} color={colors.primary} /></View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.moduloTitulo}>Ventas y caja</Text>
+                        <Text style={styles.moduloTexto}>
+                            {caja ? `Caja abierta · ${precioCOP(caja.total_vendido)} vendido` : "Abre tu caja y registra tus ventas."}
+                        </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </Pressable>
                 <Pressable style={styles.modulo} onPress={() => navigation.navigate("Negocio")}>
                     <View style={styles.moduloIcono}><Ionicons name="business-outline" size={22} color={colors.primary} /></View>
                     <View style={{ flex: 1 }}>

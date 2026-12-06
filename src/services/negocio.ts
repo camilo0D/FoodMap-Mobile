@@ -93,3 +93,116 @@ export function mensajeError(e: any, porDefecto = "No pudimos completar la acci�
     if (typeof primero === "string") return primero;
     return porDefecto;
 }
+
+// ── Caja y ventas ────────────────────────────────────────────────────────────
+
+export type TipoVenta = "mostrador" | "mesa" | "domicilio";
+export type MedioPago = "efectivo" | "transferencia";
+
+export type Caja = {
+    id: string;
+    abierta_en: string;
+    cerrada_en: string | null;
+    base_inicial: string;
+    num_ventas: number;
+    total_vendido: string;
+    total_efectivo: string;
+    total_transferencia: string;
+    total_propinas: string;
+    efectivo_esperado: string;
+    cuentas_abiertas?: number;
+    efectivo_contado?: string;
+    diferencia?: string;
+    nota_cierre?: string;
+};
+
+export type ItemVenta = {
+    plato_id: string | null;
+    nombre: string;
+    precio_unitario: string;
+    cantidad: number;
+    subtotal: string;
+};
+
+export type Venta = {
+    id: string;
+    numero: number;
+    tipo: TipoVenta;
+    situacion: "abierta" | "pagada" | "anulada";
+    mesa: string;
+    cliente_nombre: string;
+    cliente_telefono: string;
+    direccion_entrega: string;
+    nota: string;
+    subtotal: string;
+    costo_envio: string;
+    propina: string;
+    total: string;
+    medio_pago: MedioPago | "";
+    efectivo_recibido: string | null;
+    cambio: string;
+    creada: string;
+    pagada_en: string | null;
+    num_items: number;
+    items?: ItemVenta[];
+};
+
+export type DatosVenta = {
+    tipo: TipoVenta;
+    mesa: string;
+    cliente_nombre: string;
+    cliente_telefono: string;
+    direccion_entrega: string;
+    nota: string;
+    costo_envio: string;
+    items: { plato_id: string; cantidad: number }[];
+};
+
+export async function getCaja(): Promise<Caja | null> {
+    const { data } = await api.get("/negocio/caja/");
+    return data.caja;
+}
+
+export async function abrirCaja(base_inicial: string): Promise<Caja> {
+    const { data } = await api.post("/negocio/caja/abrir/", { base_inicial });
+    return data.caja;
+}
+
+export async function cerrarCaja(efectivo_contado: string, nota: string): Promise<Caja> {
+    const { data } = await api.post("/negocio/caja/cerrar/", { efectivo_contado, nota });
+    return data.caja;
+}
+
+export async function getVentas(): Promise<Venta[]> {
+    const { data } = await api.get("/negocio/ventas/");
+    return data;
+}
+
+export async function getVenta(id: string): Promise<Venta> {
+    const { data } = await api.get(`/negocio/ventas/${id}/`);
+    return data;
+}
+
+export async function crearVenta(d: DatosVenta): Promise<Venta> {
+    const { data } = await api.post("/negocio/ventas/", d);
+    return data;
+}
+
+export async function actualizarVenta(id: string, d: DatosVenta): Promise<Venta> {
+    const { data } = await api.put(`/negocio/ventas/${id}/`, d);
+    return data;
+}
+
+export async function pagarVenta(
+    id: string,
+    d: { medio_pago: MedioPago; propina: string; efectivo_recibido?: string }
+): Promise<Venta> {
+    const { data } = await api.post(`/negocio/ventas/${id}/pagar/`, d);
+    return data;
+}
+
+export async function anularVenta(id: string): Promise<Venta> {
+    const { data } = await api.post(`/negocio/ventas/${id}/anular/`);
+    return data;
+}
+
