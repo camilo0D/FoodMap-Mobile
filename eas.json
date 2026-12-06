@@ -10,7 +10,8 @@
                 "buildType": "apk"
             },
             "env": {
-                "EXPO_PUBLIC_API_URL": "https://abcd-1234.ngrok-free.app"
+                "EXPO_PUBLIC_API_URL": "https://foodmap-backend-production.up.railway.app/api",
+                "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1038122231580-bb5rnbl9s1gurissnjm2ielfv79oucnh.apps.googleusercontent.com"
             }
         },
         "production": {
