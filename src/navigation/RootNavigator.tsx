@@ -26,10 +26,15 @@ import { useAuth } from "../context/AuthContext";
 import { navigationRef } from "./ref";
 import { prefs } from "../services/prefs";
 import type { RootStackParamList } from "./types";
+import CierreCajaScreen from "../screens/owner/CierreCajaScreen";
+import ClientesScreen from "../screens/owner/ClientesScreen";
+import ClienteFormScreen from "../screens/owner/ClienteFormScreen";
+import GastosScreen from "../screens/owner/GastosScreen";
+import GastoFormScreen from "../screens/owner/GastoFormScreen";
 import VentasScreen from "../screens/owner/VentasScreen";
 import VentaFormScreen from "../screens/owner/VentaFormScreen";
 import CobrarScreen from "../screens/owner/CobrarScreen";
-import CierreCajaScreen from "../screens/owner/CierreCajaScreen";
+import ReportesScreen from "../screens/owner/ReportesScreen";
 
 // true: la introducción se muestra cada vez que se abre la app sin sesión.
 // false: solo la primera vez.
@@ -92,6 +97,11 @@ export default function RootNavigator() {
                     <Stack.Screen name="VentaForm" component={VentaFormScreen} />
                     <Stack.Screen name="Cobrar" component={CobrarScreen} />
                     <Stack.Screen name="CierreCaja" component={CierreCajaScreen} />
+                    <Stack.Screen name="Clientes" component={ClientesScreen} />
+                    <Stack.Screen name="ClienteForm" component={ClienteFormScreen} />
+                    <Stack.Screen name="Gastos" component={GastosScreen} />
+                    <Stack.Screen name="GastoForm" component={GastoFormScreen} />
+                    <Stack.Screen name="Reportes" component={ReportesScreen} />
                 </>
             ) : (
                 <>

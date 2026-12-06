@@ -6,8 +6,8 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import PantallaHeader from "../../components/PantallaHeader";
 import TextField from "../../components/TextField";
 import {
-    actualizarVenta, anularVenta, crearVenta, DatosVenta, getProductosNegocio, getVenta, mensajeError,
-    ProductoNegocio, TipoVenta, Venta,
+    actualizarVenta, anularVenta, Cliente, crearVenta, DatosVenta, getClientes, getProductosNegocio, getVenta,
+    mensajeError, ProductoNegocio, TipoVenta, Venta,
 } from "../../services/negocio";
 import { precioCOP } from "../../utils/format";
 import { radius, spacing, themed, useColors } from "../../theme";
@@ -44,6 +44,10 @@ export default function VentaFormScreen() {
     const [ocupado, setOcupado] = useState(false);
     const [error, setError] = useState("");
     const [confirmaAnular, setConfirmaAnular] = useState(false);
+    const [cliente, setCliente] = useState<Cliente | null>(null);
+    const [clienteId, setClienteId] = useState<string | null>(null);
+    const [busca, setBusca] = useState("");
+    const [sugeridos, setSugeridos] = useState<Cliente[]>([]);
 
     useEffect(() => {
         (async () => {
@@ -59,6 +63,7 @@ export default function VentaFormScreen() {
                     setDireccion(v.direccion_entrega);
                     setEnvio(Number(v.costo_envio) ? String(Number(v.costo_envio)) : "");
                     setNota(v.nota);
+                    setClienteId(v.cliente_id);
                     const c: Record<string, number> = {};
                     v.items?.forEach((i) => { if (i.plato_id) c[i.plato_id] = i.cantidad; });
                     setCant(c);
@@ -72,6 +77,24 @@ export default function VentaFormScreen() {
     }, [id]);
 
     const soloLectura = !!venta && venta.situacion !== "abierta";
+
+    useEffect(() => {
+        if (busca.trim().length < 2) { setSugeridos([]); return; }
+        const t = setTimeout(() => { getClientes(busca.trim()).then((d) => setSugeridos(d.slice(0, 4))).catch(() => { }); }, 300);
+        return () => clearTimeout(t);
+    }, [busca]);
+
+    const elegirCliente = (c: Cliente) => {
+        setCliente(c);
+        setClienteId(c.id);
+        setBusca("");
+        setSugeridos([]);
+        if (!nombre.trim()) setNombre(c.nombre);
+        if (!telefono.trim()) setTelefono(c.telefono);
+        if (!direccion.trim() && c.direcciones[0]) setDireccion(c.direcciones[0]);
+    };
+
+    const quitarCliente = () => { setCliente(null); setClienteId(null); };
 
     const lista = useMemo(
         () => productos.filter((p) => (p.disponible && !p.agotado) || (cant[p.id] ?? 0) > 0),
@@ -98,6 +121,7 @@ export default function VentaFormScreen() {
         direccion_entrega: direccion.trim(),
         nota: nota.trim(),
         costo_envio: String(costoEnvio),
+        cliente_id: clienteId,
         items: Object.entries(cant).map(([plato_id, cantidad]) => ({ plato_id, cantidad })),
     });
 
@@ -165,6 +189,24 @@ export default function VentaFormScreen() {
                                 </Pressable>
                             ))}
                         </View>
+
+                        {clienteId ? (
+                            <View style={styles.clienteSel}>
+                                <Ionicons name="person-circle-outline" size={22} color={colors.primary} />
+                                <Text style={styles.nombre} numberOfLines={1}>{cliente?.nombre ?? "Cliente guardado"}</Text>
+                                <Pressable onPress={quitarCliente} hitSlop={8}><Ionicons name="close-circle" size={20} color={colors.textMuted} /></Pressable>
+                            </View>
+                        ) : (
+                            <>
+                                <TextField label="Cliente (opcional)" icono="search-outline" value={busca} onChangeText={setBusca} placeholder="Buscar por nombre o teléfono" />
+                                {sugeridos.map((c) => (
+                                    <Pressable key={c.id} style={styles.sugerido} onPress={() => elegirCliente(c)}>
+                                        <Text style={styles.nombre} numberOfLines={1}>{c.nombre}</Text>
+                                        <Text style={styles.sub}>{c.telefono || "Sin teléfono"}</Text>
+                                    </Pressable>
+                                ))}
+                            </>
+                        )}
 
                         {tipo === "mesa" && <TextField label="Mesa" icono="grid-outline" value={mesa} onChangeText={setMesa} placeholder="Ej: 4" />}
                         {tipo === "domicilio" && (
@@ -263,6 +305,8 @@ const useStyles = themed((colors) => ({
     tipos: { flexDirection: "row", gap: spacing.sm },
     tipo: { flex: 1, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, borderRadius: radius.md, paddingVertical: 11, borderWidth: 1, borderColor: colors.border },
     tipoActivo: { backgroundColor: colors.primary, borderColor: colors.primary },
+    clienteSel: { flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: colors.primarySoft, borderRadius: radius.md, padding: spacing.md },
+    sugerido: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
     tipoTxt: { fontSize: 13, fontWeight: "700", color: colors.textMuted },
     seccion: { fontSize: 17, fontWeight: "800", color: colors.text },
     fila: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },

@@ -7,12 +7,6 @@ import { Caja, getCaja, getProductosNegocio, ProductoNegocio, ResumenInventario 
 import { precioCOP } from "../../utils/format";
 import { radius, spacing, themed, useColors } from "../../theme";
 
-const PROXIMAMENTE = [
-    { icono: "people-outline", titulo: "Clientes", texto: "Tus clientes frecuentes y sus compras." },
-    { icono: "wallet-outline", titulo: "Gastos", texto: "Controla lo que sale de tu negocio." },
-    { icono: "document-text-outline", titulo: "Reportes en PDF", texto: "El resumen de cada mes, listo para descargar." },
-] as const;
-
 export default function AdministrarScreen() {
     const styles = useStyles();
     const colors = useColors();
@@ -73,6 +67,22 @@ export default function AdministrarScreen() {
                     </View>
                     <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                 </Pressable>
+                <Pressable style={styles.modulo} onPress={() => navigation.navigate("Clientes")}>
+                    <View style={styles.moduloIcono}><Ionicons name="people-outline" size={22} color={colors.primary} /></View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.moduloTitulo}>Clientes</Text>
+                        <Text style={styles.moduloTexto}>Tus clientes frecuentes, sus direcciones y cumpleaños.</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </Pressable>
+                <Pressable style={styles.modulo} onPress={() => navigation.navigate("Gastos")}>
+                    <View style={styles.moduloIcono}><Ionicons name="wallet-outline" size={22} color={colors.primary} /></View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.moduloTitulo}>Gastos</Text>
+                        <Text style={styles.moduloTexto}>Controla lo que sale de tu negocio cada mes.</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </Pressable>
                 <Pressable style={styles.modulo} onPress={() => navigation.navigate("Negocio")}>
                     <View style={styles.moduloIcono}><Ionicons name="business-outline" size={22} color={colors.primary} /></View>
                     <View style={{ flex: 1 }}>
@@ -92,17 +102,14 @@ export default function AdministrarScreen() {
                     <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                 </Pressable>
 
-                <Text style={styles.seccion}>Próximamente</Text>
-                {PROXIMAMENTE.map((m) => (
-                    <View key={m.titulo} style={[styles.modulo, { opacity: 0.6 }]}>
-                        <View style={styles.moduloIcono}><Ionicons name={m.icono as any} size={22} color={colors.textMuted} /></View>
-                        <View style={{ flex: 1 }}>
-                            <Text style={styles.moduloTitulo}>{m.titulo}</Text>
-                            <Text style={styles.moduloTexto}>{m.texto}</Text>
-                        </View>
-                        <View style={styles.pronto}><Text style={styles.prontoTxt}>Pronto</Text></View>
+                <Pressable style={styles.modulo} onPress={() => navigation.navigate("Reportes")}>
+                    <View style={styles.moduloIcono}><Ionicons name="document-text-outline" size={22} color={colors.primary} /></View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.moduloTitulo}>Reportes en PDF</Text>
+                        <Text style={styles.moduloTexto}>El resumen de cada mes, listo para descargar.</Text>
                     </View>
-                ))}
+                    <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </Pressable>
             </ScrollView>
         </SafeAreaView>
     );
@@ -128,6 +135,4 @@ const useStyles = themed((colors) => ({
     moduloIcono: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
     moduloTitulo: { fontSize: 15, fontWeight: "800", color: colors.text },
     moduloTexto: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-    pronto: { backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
-    prontoTxt: { fontSize: 11, fontWeight: "800", color: colors.primary },
 }));

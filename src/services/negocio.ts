@@ -109,6 +109,7 @@ export type Caja = {
     total_efectivo: string;
     total_transferencia: string;
     total_propinas: string;
+    total_gastos: string;
     efectivo_esperado: string;
     cuentas_abiertas?: number;
     efectivo_contado?: string;
@@ -143,6 +144,7 @@ export type Venta = {
     cambio: string;
     creada: string;
     pagada_en: string | null;
+    cliente_id: string | null;
     num_items: number;
     items?: ItemVenta[];
 };
@@ -155,6 +157,7 @@ export type DatosVenta = {
     direccion_entrega: string;
     nota: string;
     costo_envio: string;
+    cliente_id: string | null;
     items: { plato_id: string; cantidad: number }[];
 };
 
@@ -206,3 +209,109 @@ export async function anularVenta(id: string): Promise<Venta> {
     return data;
 }
 
+// ── Clientes ─────────────────────────────────────────────────────────────────
+
+export type Cliente = {
+    id: string;
+    nombre: string;
+    telefono: string;
+    direcciones: string[];
+    notas: string;
+    cumpleanos: string | null;
+    num_compras?: number;
+    total_comprado?: string;
+    ultimas_ventas?: { id: string; numero: number; tipo: TipoVenta; situacion: string; total: string; creada: string }[];
+};
+
+export type DatosCliente = Pick<Cliente, "nombre" | "telefono" | "direcciones" | "notas" | "cumpleanos">;
+
+export async function getClientes(q = ""): Promise<Cliente[]> {
+    const { data } = await api.get("/negocio/clientes/", { params: q ? { q } : undefined });
+    return data;
+}
+
+export async function getCliente(id: string): Promise<Cliente> {
+    const { data } = await api.get(`/negocio/clientes/${id}/`);
+    return data;
+}
+
+export async function crearCliente(d: DatosCliente): Promise<Cliente> {
+    const { data } = await api.post("/negocio/clientes/", d);
+    return data;
+}
+
+export async function actualizarCliente(id: string, d: DatosCliente): Promise<Cliente> {
+    const { data } = await api.put(`/negocio/clientes/${id}/`, d);
+    return data;
+}
+
+export async function borrarCliente(id: string): Promise<void> {
+    await api.delete(`/negocio/clientes/${id}/`);
+}
+
+// ── Gastos ───────────────────────────────────────────────────────────────────
+
+export type CategoriaGasto = "insumos" | "servicios" | "arriendo" | "nomina" | "otros";
+
+export type Gasto = {
+    id: string;
+    categoria: CategoriaGasto;
+    descripcion: string;
+    monto: string;
+    fecha: string;
+    medio_pago: MedioPago;
+    de_caja: boolean;
+    editable: boolean;
+};
+
+export type ResumenGastos = {
+    mes: string;
+    resumen: {
+        total_gastos: string;
+        total_vendido: string;
+        resultado: string;
+        por_categoria: Record<CategoriaGasto, string>;
+    };
+    gastos: Gasto[];
+};
+
+export type DatosGasto = {
+    categoria: CategoriaGasto;
+    descripcion: string;
+    monto: string;
+    fecha?: string;
+    medio_pago: MedioPago;
+    de_caja: boolean;
+};
+
+export const CATEGORIAS_GASTO: { id: CategoriaGasto; label: string; icono: string }[] = [
+    { id: "insumos", label: "Insumos y compras", icono: "basket-outline" },
+    { id: "servicios", label: "Servicios", icono: "flash-outline" },
+    { id: "arriendo", label: "Arriendo", icono: "home-outline" },
+    { id: "nomina", label: "Nómina y personal", icono: "people-outline" },
+    { id: "otros", label: "Otros", icono: "ellipsis-horizontal-circle-outline" },
+];
+
+export async function getGastos(mes?: string, categoria?: CategoriaGasto): Promise<ResumenGastos> {
+    const { data } = await api.get("/negocio/gastos/", { params: { mes, categoria } });
+    return data;
+}
+
+export async function crearGasto(d: DatosGasto): Promise<Gasto> {
+    const { data } = await api.post("/negocio/gastos/", d);
+    return data;
+}
+
+export async function actualizarGasto(id: string, d: DatosGasto): Promise<Gasto> {
+    const { data } = await api.put(`/negocio/gastos/${id}/`, d);
+    return data;
+}
+
+export async function borrarGasto(id: string): Promise<void> {
+    await api.delete(`/negocio/gastos/${id}/`);
+}
+
+export async function getEnlaceReporte(mes: string): Promise<{ ruta: string; mes: string }> {
+    const { data } = await api.get("/negocio/reportes/mensual/enlace/", { params: { mes } });
+    return data;
+}

@@ -1,5 +1,5 @@
 import type { Plato, Restaurante } from "../types";
-import type { Caja, ProductoNegocio, Venta } from "../services/negocio";
+import type { Caja, Cliente, Gasto, ProductoNegocio, Venta } from "../services/negocio";
 
 // Acción que se retoma al volver de iniciar sesión.
 export type AccionPendiente = "resena" | "favorito";
@@ -28,4 +28,9 @@ export type RootStackParamList = {
     VentaForm: { id?: string } | undefined;
     Cobrar: { venta: Venta };
     CierreCaja: { caja: Caja };
+    Clientes: undefined;
+    ClienteForm: { cliente?: Cliente } | undefined;
+    Gastos: undefined;
+    GastoForm: { gasto?: Gasto } | undefined;
+    Reportes: undefined;
 };

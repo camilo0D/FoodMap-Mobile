@@ -64,6 +64,7 @@ export default function CierreCajaScreen() {
                         {fila("En efectivo", precioCOP(cerrada.total_efectivo))}
                         {fila("Por transferencia", precioCOP(cerrada.total_transferencia))}
                         {fila("Propinas", precioCOP(cerrada.total_propinas))}
+                        {fila("Gastos pagados de la caja", precioCOP(cerrada.total_gastos))}
                     </View>
                     <View style={styles.tarjeta}>
                         {fila("Efectivo esperado", precioCOP(cerrada.efectivo_esperado))}
@@ -97,6 +98,7 @@ export default function CierreCajaScreen() {
                 <View style={styles.tarjeta}>
                     {fila("Base inicial", precioCOP(caja.base_inicial))}
                     {fila("Ventas en efectivo", precioCOP(caja.total_efectivo))}
+                    {Number(caja.total_gastos) > 0 && fila("Gastos pagados de la caja", `- ${precioCOP(caja.total_gastos)}`)}
                     {fila("Efectivo que debe haber", precioCOP(esperado), true)}
                     <Text style={styles.sub}>Las transferencias ({precioCOP(caja.total_transferencia)}) no cuentan en el efectivo.</Text>
                 </View>
