@@ -110,6 +110,15 @@ export default function AdministrarScreen() {
                     </View>
                     <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                 </Pressable>
+
+                <Pressable style={styles.modulo} onPress={() => navigation.navigate("Empleados")}>
+                    <View style={styles.moduloIcono}><Ionicons name="id-card-outline" size={22} color={colors.primary} /></View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.moduloTitulo}>Empleados</Text>
+                        <Text style={styles.moduloTexto}>Crea cuentas para tu equipo y decide qué puede hacer cada uno.</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </Pressable>
             </ScrollView>
         </SafeAreaView>
     );

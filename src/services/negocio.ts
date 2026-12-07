@@ -338,3 +338,43 @@ export async function getResumenMes(mes: string): Promise<ResumenMes> {
     const { data } = await api.get("/negocio/reportes/mensual/resumen/", { params: { mes } });
     return data;
 }
+
+// ── Equipo ───────────────────────────────────────────────────────────────────
+
+export interface Empleado {
+    id: string;
+    username: string;
+    nombre: string;
+    email: string;
+    puede_vender: boolean;
+    puede_gastos_clientes: boolean;
+    activo: boolean;
+}
+
+export interface DatosEmpleado {
+    username?: string;
+    nombre?: string;
+    password?: string;
+    puede_vender?: boolean;
+    puede_gastos_clientes?: boolean;
+    activo?: boolean;
+}
+
+export async function getEmpleados(): Promise<Empleado[]> {
+    const { data } = await api.get("/negocio/empleados/");
+    return data.empleados;
+}
+
+export async function crearEmpleado(d: DatosEmpleado): Promise<Empleado> {
+    const { data } = await api.post("/negocio/empleados/", d);
+    return data;
+}
+
+export async function actualizarEmpleado(id: string, d: DatosEmpleado): Promise<Empleado> {
+    const { data } = await api.patch(`/negocio/empleados/${id}/`, d);
+    return data;
+}
+
+export async function borrarEmpleado(id: string): Promise<void> {
+    await api.delete(`/negocio/empleados/${id}/`);
+}

@@ -43,8 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const [token, guardado] = await Promise.all([tokenStorage.getAccess(), tokenStorage.getUser()]);
             if (token && guardado) {
                 try {
-                    await api.get("/auth/protected/"); // valida el token (y lo renueva si expiró)
-                    setUsuario(guardado);
+                    const r = await api.get("/auth/protected/"); // valida el token (y lo renueva si expiró)
+                    setUsuario({ ...guardado, roles: r.data?.roles ?? guardado.roles, permisos: r.data?.permisos ?? null });
                 } catch (e: any) {
                     if (e?.response) await tokenStorage.clear(); // sesión inválida
                     else setUsuario(guardado); // sin conexión: conserva la sesión

@@ -1,10 +1,11 @@
-export type Rol = "usuario" | "restaurante" | "admin";
+export type Rol = "usuario" | "restaurante" | "admin" | "empleado";
 
 export type Usuario = {
     id: string;
     username: string;
     email: string;
     roles: Rol[];
+    permisos?: { puede_vender: boolean; puede_gastos_clientes: boolean } | null;
 };
 
 export type Restaurante = {

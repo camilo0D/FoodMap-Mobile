@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import MainTabs from "./MainTabs";
 import OwnerTabs from "./OwnerTabs";
+import EmpleadoTabs from "./EmpleadoTabs";
 import AdminScreen from "../screens/admin/AdminScreen";
 import RestaurantDetailScreen from "../screens/RestaurantDetailScreen";
 import RouteScreen from "../screens/RouteScreen";
@@ -29,12 +30,15 @@ import type { RootStackParamList } from "./types";
 import CierreCajaScreen from "../screens/owner/CierreCajaScreen";
 import ClientesScreen from "../screens/owner/ClientesScreen";
 import ClienteFormScreen from "../screens/owner/ClienteFormScreen";
+import EmpleadosScreen from "../screens/owner/EmpleadosScreen";
+import EmpleadoFormScreen from "../screens/owner/EmpleadoFormScreen";
 import GastosScreen from "../screens/owner/GastosScreen";
 import GastoFormScreen from "../screens/owner/GastoFormScreen";
 import VentasScreen from "../screens/owner/VentasScreen";
 import VentaFormScreen from "../screens/owner/VentaFormScreen";
 import CobrarScreen from "../screens/owner/CobrarScreen";
 import ReportesScreen from "../screens/owner/ReportesScreen";
+
 
 // true: la introducción se muestra cada vez que se abre la app sin sesión.
 // false: solo la primera vez.
@@ -73,6 +77,7 @@ export default function RootNavigator() {
     const roles = usuario?.roles ?? [];
     const esAdmin = roles.includes("admin");
     const esDueno = roles.includes("restaurante");
+    const esEmpleado = roles.includes("empleado");
     const verIntro = MOSTRAR_ONBOARDING_SIEMPRE || !onboardingVisto;
 
     return (
@@ -82,7 +87,7 @@ export default function RootNavigator() {
         >
             {usuario ? (
                 <>
-                    <Stack.Screen name="Tabs" component={esAdmin ? AdminScreen : esDueno ? OwnerTabs : MainTabs} />
+                    <Stack.Screen name="Tabs" component={esAdmin ? AdminScreen : esDueno ? OwnerTabs : esEmpleado ? EmpleadoTabs : MainTabs} />
                     <Stack.Screen name="Detalle" component={RestaurantDetailScreen} />
                     <Stack.Screen name="Ruta" component={RouteScreen} />
                     <Stack.Screen name="EditarPerfil" component={EditProfileScreen} />
@@ -101,6 +106,8 @@ export default function RootNavigator() {
                     <Stack.Screen name="ClienteForm" component={ClienteFormScreen} />
                     <Stack.Screen name="Gastos" component={GastosScreen} />
                     <Stack.Screen name="GastoForm" component={GastoFormScreen} />
+                    <Stack.Screen name="Empleados" component={EmpleadosScreen} />
+                    <Stack.Screen name="EmpleadoForm" component={EmpleadoFormScreen} />
                     <Stack.Screen name="Reportes" component={ReportesScreen} />
                 </>
             ) : (
