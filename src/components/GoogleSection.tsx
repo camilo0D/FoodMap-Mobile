@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import GoogleButton from "./GoogleButton";
 import { useAuth } from "../context/AuthContext";
 import { spacing, themed, useColors } from "../theme";
 
 export default function GoogleSection({ tipo }: { tipo?: "usuario" | "restaurante" }) {
-  const styles = useStyles();
-  const colors = useColors();
+    const styles = useStyles();
+    const colors = useColors();
     const { loginGoogle } = useAuth();
     const [error, setError] = useState<string | null>(null);
     const [cargando, setCargando] = useState(false);
 
-    if (Platform.OS !== "web") return null;
 
     const manejar = async (idToken: string) => {
         setError(null);
