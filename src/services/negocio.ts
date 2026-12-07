@@ -315,3 +315,26 @@ export async function getEnlaceReporte(mes: string): Promise<{ ruta: string; mes
     const { data } = await api.get("/negocio/reportes/mensual/enlace/", { params: { mes } });
     return data;
 }
+
+export interface ResumenMes {
+    mes: string;
+    num_ventas: number;
+    total_vendido: string;
+    ticket_promedio: string;
+    envios: string;
+    propinas: string;
+    efectivo: string;
+    transferencia: string;
+    total_gastos: string;
+    resultado: string;
+    anuladas: number;
+    por_dia: { dia: number; total: string }[];
+    por_tipo: { tipo: string; n: number; total: string }[];
+    top_productos: { nombre: string; cantidad: number; total: string }[];
+    gastos_categoria: { categoria: string; total: string }[];
+}
+
+export async function getResumenMes(mes: string): Promise<ResumenMes> {
+    const { data } = await api.get("/negocio/reportes/mensual/resumen/", { params: { mes } });
+    return data;
+}
